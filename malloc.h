@@ -13,7 +13,6 @@
 
 typedef struct Block {
     size_t size;
-    bool is_free;
     struct Block *next_free;
 } Block;
 

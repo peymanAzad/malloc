@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-static Block head = {0, true, &head};
+static Block head = {0, &head};
 static Block *hptr = &head;
 static Block *alloc_blocks(size_t);
 
@@ -46,7 +46,6 @@ static Block *alloc_blocks(size_t numblocks) {
         return NULL;
     }
     Block *block = (Block *)cp;
-    block->is_free = true;
     block->size = numblocks;
     _free(block + 1);
     return block;
@@ -54,7 +53,6 @@ static Block *alloc_blocks(size_t numblocks) {
 
 void _free(void *p) {
     Block *block = (Block *)p - 1;
-    block->is_free = true;
     Block *cursor;
     for (cursor = hptr; !(cursor < block && cursor->next_free > block);
          cursor = cursor->next_free) {
