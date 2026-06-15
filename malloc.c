@@ -10,7 +10,7 @@ static Block *alloc_blocks(size_t);
 void *sbrk(intptr_t _alpha);
 
 void *_malloc(size_t num_bytes) {
-    size_t num_blocks = (num_bytes + sizeof(Block) - 1) / sizeof(Block) + 1;
+    size_t num_blocks = (num_bytes + HEADER_SIZE - 1) / HEADER_SIZE + 1;
     Block *prev, *cursor;
     for (prev = hptr, cursor = prev->next_free; cursor != hptr;
          prev = cursor, cursor = cursor->next_free) {
@@ -25,12 +25,13 @@ void *_malloc(size_t num_bytes) {
         while (prev->next_free != cursor)
             prev = prev->next_free;
     }
-    if (cursor->size == num_blocks) {
+    if (cursor->size - num_blocks <=
+        HEADER_SIZE) { // allocate the entire free block
         prev->next_free = cursor->next_free;
         return cursor + 1;
-    } else {
+    } else { // allocate from tail of the free block
         cursor->size -= num_blocks;
-        Block *block = (cursor + num_blocks);
+        Block *block = (cursor + cursor->size);
         block->size = num_blocks;
         block->next_free = cursor->next_free;
         return block + 1;
@@ -40,7 +41,7 @@ void *_malloc(size_t num_bytes) {
 static Block *alloc_blocks(size_t numblocks) {
     if (numblocks < MIN_ALLOC)
         numblocks = MIN_ALLOC;
-    char *cp = sbrk(numblocks * sizeof(Block));
+    char *cp = sbrk(numblocks * HEADER_SIZE);
     if (cp == (char *)-1) {
         return NULL;
     }
