@@ -26,6 +26,19 @@ int main() {
         printf("struct[%03d]: i:%3d  d:%2.2f  c:%c\n", i + 1, t[i].i, t[i].d,
                t[i].c);
     }
+    char *u = (char *)_malloc(1024 * 1024 * 5);
+    FILE *fp = fopen("./test.txt", "w");
+    if (fp == NULL)
+        return 1;
+    for (char *c = u; c < u + 1024 * 1024 * 5; ++c) {
+        *c = 'a';
+    }
+    for (char *c = u; c < u + (1024 * 1024 * 5); ++c) {
+        putc(*c, fp);
+    }
+
+    fclose(fp);
     _free(t);
+    _free(u);
     return 0;
 }

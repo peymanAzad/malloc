@@ -1,6 +1,7 @@
 #include "malloc.h"
 #include <stdint.h>
 #include <stdlib.h>
+#include <sys/mman.h>
 #include <unistd.h>
 
 static Block head = {0, &head};
@@ -41,7 +42,13 @@ void *_malloc(size_t num_bytes) {
 static Block *alloc_blocks(size_t numblocks) {
     if (numblocks < MIN_ALLOC)
         numblocks = MIN_ALLOC;
-    char *cp = sbrk(numblocks * HEADER_SIZE);
+    char *cp;
+    if (numblocks * HEADER_SIZE > MAX_BRK)
+        cp = mmap(NULL, numblocks * HEADER_SIZE, PROT_READ | PROT_WRITE,
+                  MAP_ANONYMOUS | MAP_PRIVATE, -1, 0);
+
+    else
+        cp = sbrk(numblocks * HEADER_SIZE);
     if (cp == (char *)-1) {
         return NULL;
     }
